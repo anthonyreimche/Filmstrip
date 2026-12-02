@@ -1,34 +1,57 @@
 // Preferences ▸ Extensions ▸ Filmstrip. A custom section rather than declarative
-// fields because list view is layout-dependent: it needs rows, which only a
-// vertically docked strip has room for, so that toggle appears only while the
-// strip is docked left, right or floating.
+// fields for the tooltips, which declarative fields can't carry before 3.2.9.
+// List view and the height only change a vertical strip (docked left or right,
+// or floating); their tooltips say so.
 
 import { React, ui } from "./rt";
 import { setListView, useListView } from "./list-view";
-import { isVertical, useStripPlacement } from "./placement";
 import { setRateFromThumbnails, useRateFromThumbnails } from "./rate-from-thumbnails";
+import {
+  VERTICAL_HEIGHT_MAX,
+  VERTICAL_HEIGHT_MIN,
+  commitVerticalHeight,
+  setVerticalHeight,
+  useVerticalHeightSetting,
+} from "./vertical-height";
+
+const RATE_TIP =
+  "Click a thumbnail's stars to rate it. Only thumbnails big enough that the stars sit below the middle take the click: drag the strip taller, or dock it left or right. Elsewhere, and with this off, the stars only show the rating, so a click anywhere on a thumbnail selects it. The 1–5 and 0 keys and the right-click menu rate either way.";
+const LIST_TIP =
+  "While the strip is docked left or right, or floating, show the Library's list rows instead of thumbnails: filename, flags and rating, plus dimensions and camera in a floating window wide enough for them. A strip along the bottom keeps its thumbnails.";
+const HEIGHT_TIP =
+  `The tallest a strip docked left or right, or floating, grows, from ${VERTICAL_HEIGHT_MIN} to ${VERTICAL_HEIGHT_MAX}. With fewer photos it takes only the room they need.`;
 
 export function FilmstripSettings() {
   const list = useListView();
   const rate = useRateFromThumbnails();
-  const vertical = isVertical(useStripPlacement());
+  const height = useVerticalHeightSetting();
 
   return (
-    <>
-      <ui.Field hint="Click a thumbnail's stars to rate it. Off, the stars only show the rating, so a click anywhere on the thumbnail selects it. The 1–5 and 0 keys and the right-click menu rate either way.">
-        <ui.Toggle checked={rate} onChange={setRateFromThumbnails} label="Rate from thumbnails" />
+    <ui.Stack gap={10}>
+      <ui.Toggle
+        checked={rate}
+        onChange={setRateFromThumbnails}
+        label={<span title={RATE_TIP}>Rate from thumbnails</span>}
+      />
+      <ui.Toggle
+        checked={list}
+        onChange={setListView}
+        label={<span title={LIST_TIP}>List view</span>}
+      />
+      <ui.Field label={<span title={HEIGHT_TIP}>Vertical strip height (px)</span>}>
+        <ui.NumberInput
+          value={height}
+          width="62px"
+          step={10}
+          min={VERTICAL_HEIGHT_MIN}
+          max={VERTICAL_HEIGHT_MAX}
+          onChange={setVerticalHeight}
+          onBlur={commitVerticalHeight}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") commitVerticalHeight();
+          }}
+        />
       </ui.Field>
-      {vertical ? (
-        <ui.Field hint="Swap the thumbnails for the Library's list rows — filename, flags and rating, with dimensions and camera once the rail is wide enough.">
-          <ui.Toggle checked={list} onChange={setListView} label="List view" />
-        </ui.Field>
-      ) : (
-        <p style={{ fontSize: 10, lineHeight: 1.6, color: ui.tokens.textMuted }}>
-          Dock the filmstrip to the left or right (drag its header) for the list
-          view setting. A strip along the bottom is one thumbnail tall, with no
-          room for rows.
-        </p>
-      )}
-    </>
+    </ui.Stack>
   );
 }

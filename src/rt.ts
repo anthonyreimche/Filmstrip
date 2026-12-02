@@ -4,13 +4,13 @@
 // activate() before any component renders, so all modules share the one
 // instance (a second copy would break hooks).
 
-import type { SafelightAPI, UiKit } from "./safelight-api";
+import type { SafelightAPI } from "./safelight";
 
 // Assigned in activate(). The non-null assertions are safe: nothing here runs
 // until activate() has wired them up.
-export let React!: typeof import("react");
+export let React!: SafelightAPI["react"];
 export let api!: SafelightAPI;
-export let ui!: UiKit;
+export let ui!: SafelightAPI["ui"];
 
 export function initRuntime(a: SafelightAPI): void {
   api = a;

@@ -1,11 +1,12 @@
 // Filmstrip — a dockable thumbnail strip for Safelight's Develop module.
-// Registers one fill panel that defaults to a horizontal bottom rail under the
+// Registers one panel that defaults to a horizontal bottom rail under the
 // canvas and re-orients itself when dragged to a side rail, plus an F6 toggle.
 
 import { initRuntime, api } from "./rt";
 import { FilmstripPanel } from "./Filmstrip";
 import { FilmstripSettings } from "./Settings";
-import type { SafelightAPI } from "./safelight-api";
+import { DEFAULT_STRIP_HEIGHT } from "./strip-math";
+import type { SafelightAPI } from "./safelight";
 
 const EXT_ID = "com.safelight.filmstrip";
 const PANEL_ID = `${EXT_ID}.panel`;
@@ -17,11 +18,13 @@ export function activate(a: SafelightAPI): void {
     id: PANEL_ID,
     title: "Filmstrip",
     component: FilmstripPanel,
-    fill: true,
+    // Not `fill`: a bottom rail stretches every panel anyway, and a fill panel
+    // in a crowded side rail is squeezed to nothing while the rail stops
+    // scrolling. Vertically the strip sets its own height instead.
     // The strip lays out horizontally, so it may live in a bottom rail. Panels
     // are vertical columns unless they opt in like this.
     allowBottomDock: true,
-    defaultDock: { module: "develop", direction: "bottom", order: 0, height: 112 },
+    defaultDock: { module: "develop", direction: "bottom", order: 0, height: DEFAULT_STRIP_HEIGHT },
   });
 
   api.registerKeybinding({
@@ -36,7 +39,7 @@ export function activate(a: SafelightAPI): void {
     title: "Filmstrip",
     fields: [],
     component: FilmstripSettings,
-    keywords: ["list view", "rows", "thumbnails", "filmstrip", "rating", "stars", "rate"],
+    keywords: ["list view", "rows", "thumbnails", "filmstrip", "rating", "stars", "rate", "height"],
   });
 }
 

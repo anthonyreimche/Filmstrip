@@ -1,44 +1,58 @@
 //#region src/rt.ts
-let React;
-let api;
-let ui;
+var React;
+var api;
+var ui;
 function initRuntime(a) {
 	api = a;
 	React = a.react;
 	ui = a.ui;
 }
-
 //#endregion
 //#region src/list-view.ts
-const KEY = "listView";
+var KEY$2 = "listView";
 function useListView() {
-	return React.useSyncExternalStore((onChange) => api.settings.onChange(onChange), () => api.settings.get(KEY, false));
+	return React.useSyncExternalStore((onChange) => api.settings.onChange(onChange), () => api.settings.get(KEY$2, false));
 }
 function setListView(value) {
-	api.settings.set(KEY, value);
+	api.settings.set(KEY$2, value);
 }
-
 //#endregion
-//#region src/placement.ts
-let side = null;
-const listeners = /* @__PURE__ */ new Set();
-function setStripPlacement(next) {
-	if (next === side) return;
-	side = next;
-	for (const l of listeners) l();
+//#region src/rate-from-thumbnails.ts
+var KEY$1 = "rateFromThumbnails";
+function useRateFromThumbnails() {
+	return React.useSyncExternalStore((onChange) => api.settings.onChange(onChange), () => api.settings.get(KEY$1, false));
 }
-function useStripPlacement() {
-	return React.useSyncExternalStore((onChange) => {
-		listeners.add(onChange);
-		return () => listeners.delete(onChange);
-	}, () => side);
+function setRateFromThumbnails(value) {
+	api.settings.set(KEY$1, value);
 }
-/** A vertical strip has room for rows; a bottom rail is one thumbnail tall.
-*  Unknown placement counts as horizontal — the panel defaults to the bottom. */
-function isVertical(s) {
-	return s != null && s !== "bottom";
+//#endregion
+//#region src/vertical-height.ts
+var KEY = "verticalHeight";
+var VERTICAL_HEIGHT_MAX = 2e3;
+function clampVerticalHeight(v) {
+	return Math.min(VERTICAL_HEIGHT_MAX, Math.max(120, typeof v === "number" && Number.isFinite(v) ? Math.round(v) : 420));
 }
-
+/** The stored value as typed, for the settings field: clamping each keystroke
+*  would turn the "6" of a typed 600 into the minimum. */
+function useVerticalHeightSetting() {
+	return React.useSyncExternalStore((onChange) => api.settings.onChange(onChange), () => api.settings.get(KEY, 420));
+}
+/** The height the strip uses: the setting, kept within bounds. */
+function useVerticalHeight() {
+	return clampVerticalHeight(useVerticalHeightSetting());
+}
+/** Store a typed height. Only the maximum applies while typing: more digits
+*  never bring a number back under it, but the "6" of a typed 600 is below the
+*  minimum on its way there. */
+function setVerticalHeight(value) {
+	if (Number.isFinite(value)) api.settings.set(KEY, Math.min(VERTICAL_HEIGHT_MAX, Math.round(value)));
+}
+/** Snap the stored height into range, once typing is done. */
+function commitVerticalHeight() {
+	const stored = api.settings.get(KEY, 420);
+	const snapped = clampVerticalHeight(stored);
+	if (snapped !== stored) api.settings.set(KEY, snapped);
+}
 //#endregion
 //#region src/strip-math.ts
 /** The index range worth rendering for a viewport of `viewport` px scrolled to
@@ -70,24 +84,131 @@ function stripLength(count, cell, gap, pad) {
 *  the strip padding so the cell lands with breathing room at the edge. */
 function scrollIntoView(scroll, viewport, index, cell, gap, pad) {
 	const lead = cellOffset(index, cell, gap, pad);
-	const tail = lead + cell;
-	if (lead < scroll) return Math.max(0, lead - pad);
-	if (tail > scroll + viewport) return tail + pad - viewport;
+	return revealSpan(scroll, viewport, lead, lead + cell, pad);
+}
+/** Scroll offset that brings the span from `lead` to `tail` fully into a
+*  `viewport` px window currently at `scroll`, `margin` px clear of the edge it
+*  enters at, or null when it is already fully visible. A span too tall for the
+*  window shows from its start. */
+function revealSpan(scroll, viewport, lead, tail, margin) {
+	if (tail - lead + margin * 2 > viewport) {
+		const start = Math.max(0, lead - margin);
+		return Math.abs(scroll - start) < 1 ? null : start;
+	}
+	if (lead < scroll) return Math.max(0, lead - margin);
+	if (tail > scroll + viewport) return tail + margin - viewport;
 	return null;
 }
-
+/** The thumbnail size a scroller `cross` px across gives: the room inside the
+*  pads, held at MIN_CELL while the pads can give way, and never more than the
+*  scroller itself, which clips whatever overhangs it. */
+function fitCell(cross) {
+	return Math.max(0, Math.min(cross, Math.max(40, cross - 12)));
+}
+/** Whether a `cell` px thumbnail's hover stars sit clear below its middle, so a
+*  plain click on the thumbnail lands on the picture rather than a star. */
+function canRateFromThumbnail(cell) {
+	return cell - 43 >= cell / 2 + 6;
+}
+/** A vertical strip's height: its content's `length`, up to `max`. */
+function verticalStripHeight(length, max) {
+	return Math.max(96, Math.min(length, max));
+}
 //#endregion
 //#region src/Filmstrip.tsx
-const PAD = 6;
-const GAP = 4;
-const MIN_CELL = 40;
-const OVERSCAN = 8;
+var OVERSCAN = 8;
 /** Core's list-row height (LibraryGrid renders the same rows at 53px). */
-const LIST_ROW = 53;
-/** Rows below this width drop their dimension and camera columns. */
-const LIST_COMPACT_WIDTH = 460;
-/** Fixed strip height while floating (a floating panel has no rail to fill). */
-const FLOAT_HEIGHT = 420;
+var LIST_ROW = 53;
+/** Rows below this width drop their dimension and camera columns. Core caps
+*  side rails at 440px, so docked rows are always compact; only a floating
+*  window gets wide enough. */
+var LIST_COMPACT_WIDTH = 672;
+/** The thickness of a scrollbar here, styled as the strip's own would be. */
+function scrollbarThickness(host) {
+	const probe = document.createElement("div");
+	probe.style.cssText = "position:absolute;top:0;left:0;width:100px;height:100px;overflow:scroll;visibility:hidden";
+	host.appendChild(probe);
+	const thickness = probe.offsetWidth - probe.clientWidth;
+	probe.remove();
+	return thickness;
+}
+/** The nearest ancestor that scrolls vertically: a side rail's column or a
+*  floating window's body. A vertical strip takes its content's height, so where
+*  that runs past the room it has, this scrolls rather than the strip. */
+function verticalScroller(el) {
+	for (let p = el.parentElement; p; p = p.parentElement) {
+		const { overflowY } = getComputedStyle(p);
+		if ((overflowY === "auto" || overflowY === "scroll") && p.scrollHeight > p.clientHeight) return p;
+	}
+	return null;
+}
+/** How long a smooth scroll of the rail can go without moving before it counts
+*  as ended or cancelled. A scroll in flight moves every frame. */
+var SCROLL_QUIET_MS = 120;
+/** How long after a photo switch the rail keeps the active photo in view. Other
+*  panels react to the same switch: History adds a step, grows by a row and
+*  scrolls that row into view a few milliseconds later, which cancels a smooth
+*  scroll already started and moves the strip down under it. */
+var FOLLOW_MS = 1e3;
+/** The strip's top edge in `outer`'s scrolled content, in layout px. */
+function stripTopIn(strip, outer) {
+	const outerBox = outer.getBoundingClientRect();
+	const zoom = outerBox.height > 0 && outer.offsetHeight > 0 ? outerBox.height / outer.offsetHeight : 1;
+	return (strip.getBoundingClientRect().top - outerBox.top) / zoom - outer.clientTop + outer.scrollTop;
+}
+/** Smooth-scroll `outer` until the strip's span from `lead` to `tail` (px below
+*  the strip's top edge) shows. Returns whether it had to scroll. */
+function revealInScroller(strip, outer, lead, tail) {
+	const top = stripTopIn(strip, outer);
+	const target = revealSpan(outer.scrollTop, outer.clientHeight, top + lead, top + tail, 6);
+	if (target == null || Math.abs(target - outer.scrollTop) < 1) return false;
+	outer.scrollTo({
+		top: target,
+		behavior: "smooth"
+	});
+	return true;
+}
+/** Keep the strip's span from `lead` to `tail` in view in `outer` while the
+*  photo switch settles: reveal it now, then again whenever the rail's panels
+*  change size or a scroll ends or is cancelled with it out of view. A strip
+*  scrolled wholly out of `outer` stays put, since the user has moved on to the
+*  rail's other panels, and the wheel or a press in the rail hands it back to
+*  the user. Returns the cleanup. */
+function followInScroller(strip, outer, lead, tail) {
+	const top = stripTopIn(strip, outer);
+	if (top >= outer.scrollTop + outer.clientHeight || top + strip.offsetHeight <= outer.scrollTop) return () => {};
+	let quiet;
+	const reveal = () => revealInScroller(strip, outer, lead, tail);
+	const waitForQuiet = () => {
+		clearTimeout(quiet);
+		quiet = setTimeout(() => {
+			if (reveal()) waitForQuiet();
+		}, SCROLL_QUIET_MS);
+	};
+	const resized = new ResizeObserver(() => {
+		reveal();
+		waitForQuiet();
+	});
+	for (const panel of outer.children) resized.observe(panel);
+	const stop = () => {
+		clearTimeout(quiet);
+		clearTimeout(expiry);
+		resized.disconnect();
+		outer.removeEventListener("scroll", waitForQuiet);
+		outer.removeEventListener("wheel", stop, true);
+		outer.removeEventListener("pointerdown", stop, true);
+	};
+	const expiry = setTimeout(stop, FOLLOW_MS);
+	outer.addEventListener("scroll", waitForQuiet, { passive: true });
+	outer.addEventListener("wheel", stop, {
+		capture: true,
+		passive: true
+	});
+	outer.addEventListener("pointerdown", stop, true);
+	reveal();
+	waitForQuiet();
+	return stop;
+}
 function FilmstripPanel() {
 	const { side } = api.dock.usePanelPlacement();
 	const horizontal = side === "bottom";
@@ -102,31 +223,39 @@ function FilmstripPanel() {
 	api.catalog.useCullingShortcuts({ sizeSteps: false });
 	const { onContextMenu, overlays } = api.catalog.usePhotoActions();
 	const list = useListView() && !horizontal;
-	React.useEffect(() => setStripPlacement(side), [side]);
-	const scrollerRef = React.useRef(null);
+	const rateFromThumbnails = useRateFromThumbnails();
+	const maxVertical = useVerticalHeight();
+	const [scroller, setScroller] = React.useState(null);
 	const [box, setBox] = React.useState({
 		main: 0,
-		cross: 0
+		outer: 0,
+		client: 0,
+		bar: 0
 	});
 	const [scroll, setScroll] = React.useState(0);
 	React.useEffect(() => {
-		const el = scrollerRef.current;
+		const el = scroller;
 		if (!el) return;
+		const bar = scrollbarThickness(el);
 		const measure = () => setBox(horizontal ? {
 			main: el.clientWidth,
-			cross: el.clientHeight
+			outer: el.offsetHeight,
+			client: el.clientHeight,
+			bar
 		} : {
 			main: el.clientHeight,
-			cross: el.clientWidth
+			outer: el.offsetWidth,
+			client: el.clientWidth,
+			bar
 		});
 		measure();
 		setScroll(horizontal ? el.scrollLeft : el.scrollTop);
 		const ro = new ResizeObserver(measure);
 		ro.observe(el);
 		return () => ro.disconnect();
-	}, [horizontal]);
+	}, [scroller, horizontal]);
 	React.useEffect(() => {
-		const el = scrollerRef.current;
+		const el = scroller;
 		if (!el || !horizontal) return;
 		const onWheel = (e) => {
 			if (!e.deltaY || e.deltaX) return;
@@ -135,26 +264,37 @@ function FilmstripPanel() {
 		};
 		el.addEventListener("wheel", onWheel, { passive: false });
 		return () => el.removeEventListener("wheel", onWheel);
-	}, [horizontal]);
-	const thumb = Math.max(MIN_CELL, box.cross - 12);
+	}, [scroller, horizontal]);
+	const cellRoom = Math.max(0, box.outer - box.bar);
+	const thumb = fitCell(cellRoom);
+	const rates = rateFromThumbnails && canRateFromThumbnail(thumb);
 	const step = list ? LIST_ROW : thumb;
-	const gap = list ? 0 : GAP;
-	const pad = list ? 0 : PAD;
+	const gap = list ? 0 : 4;
+	const pad = list ? 0 : 6;
 	const count = photos.length;
+	const total = stripLength(count, step, gap, pad);
+	const scrolls = total > (horizontal ? box.main : maxVertical);
+	const inset = Math.max(0, Math.floor(((scrolls ? cellRoom : box.outer) - thumb) / 2));
 	const activeIndex = activePhotoId ? photos.findIndex((p) => p.id === activePhotoId) : -1;
 	React.useEffect(() => {
-		const el = scrollerRef.current;
+		const el = scroller;
 		if (!el || activeIndex < 0 || !box.main) return;
-		const target = scrollIntoView(horizontal ? el.scrollLeft : el.scrollTop, box.main, activeIndex, step, gap, pad);
-		if (target == null) return;
-		el.scrollTo(horizontal ? {
+		const current = horizontal ? el.scrollLeft : el.scrollTop;
+		const target = scrollIntoView(current, box.main, activeIndex, step, gap, pad);
+		if (target != null) el.scrollTo(horizontal ? {
 			left: target,
 			behavior: "smooth"
 		} : {
 			top: target,
 			behavior: "smooth"
 		});
+		if (horizontal) return;
+		const outer = verticalScroller(el);
+		if (!outer) return;
+		const lead = cellOffset(activeIndex, step, gap, pad) - (target ?? current);
+		return followInScroller(el, outer, lead, lead + step);
 	}, [
+		scroller,
 		activeIndex,
 		horizontal,
 		step,
@@ -179,30 +319,29 @@ function FilmstripPanel() {
 	}, [select]);
 	const handleRate = React.useCallback((id, rating) => void setRating(id, rating), [setRating]);
 	const handleScroll = () => {
-		const el = scrollerRef.current;
-		if (el) setScroll(horizontal ? el.scrollLeft : el.scrollTop);
+		if (scroller) setScroll(horizontal ? scroller.scrollLeft : scroller.scrollTop);
 	};
-	if (count === 0) return /* @__PURE__ */ React.createElement("div", { style: {
-		height: side === "float" ? 120 : "100%",
-		minHeight: 48,
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center",
-		color: ui.tokens.textMuted,
-		fontSize: 11
-	} }, "No photos");
+	if (count === 0) return /* @__PURE__ */ React.createElement("div", {
+		className: "text-[11px] text-text-muted",
+		style: horizontal ? {
+			height: "100%",
+			minHeight: 48,
+			display: "flex",
+			alignItems: "center",
+			justifyContent: "center"
+		} : { padding: "0.5rem 0.75rem" }
+	}, "No photos");
 	const { start, end } = visibleRange(scroll, box.main, step, gap, count, OVERSCAN);
-	const total = stripLength(count, step, gap, pad);
 	const Thumbnail = api.components.Thumbnail;
 	const PhotoListRow = api.components.PhotoListRow;
-	return /* @__PURE__ */ React.createElement("div", { style: { height: side === "float" ? FLOAT_HEIGHT : "100%" } }, /* @__PURE__ */ React.createElement("div", {
-		ref: scrollerRef,
+	return /* @__PURE__ */ React.createElement("div", { style: { height: horizontal ? "100%" : void 0 } }, /* @__PURE__ */ React.createElement("div", {
+		ref: setScroller,
 		onScroll: handleScroll,
 		style: {
-			height: "100%",
-			minHeight: horizontal ? 0 : 96,
-			overflowX: horizontal ? "scroll" : "hidden",
-			overflowY: horizontal ? "hidden" : "scroll",
+			height: horizontal ? "100%" : verticalStripHeight(total, maxVertical),
+			overflowX: horizontal && scrolls ? "scroll" : "hidden",
+			overflowY: horizontal || !(list || scrolls) ? "hidden" : "auto",
+			scrollbarGutter: horizontal || list || !scrolls ? void 0 : "stable",
 			position: "relative"
 		}
 	}, /* @__PURE__ */ React.createElement("div", { style: horizontal ? {
@@ -220,7 +359,7 @@ function FilmstripPanel() {
 			style: horizontal ? {
 				position: "absolute",
 				left: offset,
-				top: pad
+				top: inset
 			} : list ? {
 				position: "absolute",
 				top: offset,
@@ -229,13 +368,13 @@ function FilmstripPanel() {
 			} : {
 				position: "absolute",
 				top: offset,
-				left: pad
+				left: inset
 			}
 		}, list ? /* @__PURE__ */ React.createElement(PhotoListRow, {
 			photo: p,
 			selected: selectedIds.has(p.id),
 			active: p.id === activePhotoId,
-			compact: box.cross < LIST_COMPACT_WIDTH,
+			compact: box.client < LIST_COMPACT_WIDTH,
 			onClick: handleClick,
 			onDoubleClick: handleDoubleClick,
 			onContextMenu
@@ -247,44 +386,56 @@ function FilmstripPanel() {
 			onClick: handleClick,
 			onDoubleClick: handleDoubleClick,
 			onContextMenu,
-			onRatingChange: handleRate
+			onRatingChange: rates ? handleRate : void 0
 		}));
 	}))), overlays);
 }
-
 //#endregion
 //#region src/Settings.tsx
+var RATE_TIP = "Click a thumbnail's stars to rate it. Only thumbnails big enough that the stars sit below the middle take the click: drag the strip taller, or dock it left or right. Elsewhere, and with this off, the stars only show the rating, so a click anywhere on a thumbnail selects it. The 1–5 and 0 keys and the right-click menu rate either way.";
+var LIST_TIP = "While the strip is docked left or right, or floating, show the Library's list rows instead of thumbnails: filename, flags and rating, plus dimensions and camera in a floating window wide enough for them. A strip along the bottom keeps its thumbnails.";
+var HEIGHT_TIP = `The tallest a strip docked left or right, or floating, grows, from 120 to ${VERTICAL_HEIGHT_MAX}. With fewer photos it takes only the room they need.`;
 function FilmstripSettings() {
 	const list = useListView();
-	if (!isVertical(useStripPlacement())) return /* @__PURE__ */ React.createElement("p", { style: {
-		fontSize: 10,
-		lineHeight: 1.6,
-		color: ui.tokens.textMuted
-	} }, "Dock the filmstrip to the left or right (drag its header) for the list view setting. A strip along the bottom is one thumbnail tall, with no room for rows.");
-	return /* @__PURE__ */ React.createElement(ui.Field, { hint: "Swap the thumbnails for the Library's list rows — filename, flags and rating, with dimensions and camera once the rail is wide enough." }, /* @__PURE__ */ React.createElement(ui.Toggle, {
+	const rate = useRateFromThumbnails();
+	const height = useVerticalHeightSetting();
+	return /* @__PURE__ */ React.createElement(ui.Stack, { gap: 10 }, /* @__PURE__ */ React.createElement(ui.Toggle, {
+		checked: rate,
+		onChange: setRateFromThumbnails,
+		label: /* @__PURE__ */ React.createElement("span", { title: RATE_TIP }, "Rate from thumbnails")
+	}), /* @__PURE__ */ React.createElement(ui.Toggle, {
 		checked: list,
 		onChange: setListView,
-		label: "List view"
-	}));
+		label: /* @__PURE__ */ React.createElement("span", { title: LIST_TIP }, "List view")
+	}), /* @__PURE__ */ React.createElement(ui.Field, { label: /* @__PURE__ */ React.createElement("span", { title: HEIGHT_TIP }, "Vertical strip height (px)") }, /* @__PURE__ */ React.createElement(ui.NumberInput, {
+		value: height,
+		width: "62px",
+		step: 10,
+		min: 120,
+		max: VERTICAL_HEIGHT_MAX,
+		onChange: setVerticalHeight,
+		onBlur: commitVerticalHeight,
+		onKeyDown: (e) => {
+			if (e.key === "Enter") commitVerticalHeight();
+		}
+	})));
 }
-
 //#endregion
 //#region src/index.tsx
-const EXT_ID = "com.safelight.filmstrip";
-const PANEL_ID = `${EXT_ID}.panel`;
+var EXT_ID = "com.safelight.filmstrip";
+var PANEL_ID = `${EXT_ID}.panel`;
 function activate(a) {
 	initRuntime(a);
 	api.registerPanel({
 		id: PANEL_ID,
 		title: "Filmstrip",
 		component: FilmstripPanel,
-		fill: true,
 		allowBottomDock: true,
 		defaultDock: {
 			module: "develop",
 			direction: "bottom",
 			order: 0,
-			height: 112
+			height: 123
 		}
 	});
 	api.registerKeybinding({
@@ -302,11 +453,14 @@ function activate(a) {
 			"list view",
 			"rows",
 			"thumbnails",
-			"filmstrip"
+			"filmstrip",
+			"rating",
+			"stars",
+			"rate",
+			"height"
 		]
 	});
 }
 function deactivate() {}
-
 //#endregion
 export { activate, deactivate };

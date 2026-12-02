@@ -11,11 +11,11 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "exactOptionalPropertyTypes": false,
+    "isolatedModules": true,
     "skipLibCheck": true,
-    "esModuleInterop": true,
     "noEmit": true,
-    "types": ["react"]
+    "types": ["react", "node"],
+    "resolveJsonModule": true
   },
-  "include": ["src"]
+  "include": ["src", "test", "vite.config.ts"]
 }

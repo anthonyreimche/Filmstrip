@@ -7,8 +7,9 @@ through a shoot, compare frames and cull without ever leaving the editor.
 
 ## Use it
 
-Press **F6**, or open **View ▸ Filmstrip**. The strip docks along the bottom of
-the Develop module.
+Press **F6** and the strip docks along the bottom of the Develop module.
+**View ▸ Filmstrip** shows it floating over the canvas instead; F6 is the way to
+bring it back along the bottom.
 
 - **Click** a thumbnail to open it. **Ctrl+click** adds or removes it from the
   selection, **Shift+click** selects a range, **double-click** opens it in
@@ -22,6 +23,8 @@ the Develop module.
 - Ratings, flags, colour labels and virtual-copy names all read the same as
   the Library grid. The stars are display-only, so a click anywhere on a
   thumbnail selects it; turn on *Rate from thumbnails* to rate by clicking them.
+  They take the click only on thumbnails big enough that the stars sit below the
+  middle, so drag the strip taller or dock it at a side to rate this way.
 
 ## Cull without leaving Develop
 
@@ -50,12 +53,19 @@ friends) appear here too.
 ## Dock it anywhere
 
 The strip is a normal Safelight dock panel. Drag its header to a left or right
-rail for a vertical filmstrip, or drop it anywhere else to float it. It
-remembers where you left it.
+rail for a vertical filmstrip, or drop it anywhere else to float it. It stays
+there across restarts. Hiding it with F6 and showing it again puts it back along
+the bottom at its starting height.
 
-Docked vertically it can also show the Library's list rows instead of
-thumbnails: filename, flags and rating at a glance, plus dimensions and camera
-once the rail is wide enough.
+A vertical strip takes the height its photos need, up to *Vertical strip
+height*, and sits in the rail like any other panel, so a crowded rail still
+scrolls. Where the strip runs taller than its rail or floating window, the rail
+or window scrolls to keep the active photo in view, unless you have scrolled
+the strip out of sight to work in other panels.
+
+Docked vertically or floating it can also show the Library's list rows instead
+of thumbnails: filename, flags and rating at a glance. A floating window widened
+past about 670px adds dimensions and camera; a side rail never gets that wide.
 
 ## Settings
 
@@ -63,8 +73,9 @@ once the rail is wide enough.
 
 | Setting | Default | Notes |
 |---|---|---|
-| Rate from thumbnails | Off | Clicking a thumbnail's stars rates the photo. Off, the stars only show the rating, so clicks on them select the photo. `1`–`5`, `0` and the right-click menu rate either way. |
-| List view | Off | Rows instead of thumbnails. Only offered while the strip is docked left, right or floating, since a strip along the bottom is one thumbnail tall. |
+| Rate from thumbnails | Off | Clicking a thumbnail's stars rates the photo, on thumbnails big enough that the stars sit below the middle. Elsewhere, and off, the stars only show the rating, so clicks on them select the photo. `1`–`5`, `0` and the right-click menu rate either way. |
+| List view | Off | Rows instead of thumbnails while the strip is docked left or right, or floating. A strip along the bottom is one thumbnail tall, so it keeps its thumbnails. |
+| Vertical strip height (px) | 420 | The tallest a strip docked left or right, or floating, grows, from 120 to 2000. With fewer photos it takes only the room they need. |
 
 ## How it works
 
@@ -89,13 +100,17 @@ Safelight **2.5.1** or newer.
 ## Building
 
 ```
-npm install
-npm run build    # bundles src/ to dist/index.js (committed)
-npm run test     # windowing math, node only
+npm ci
+npm run typecheck
+npm run build        # bundles src/ to dist/index.js
+npm test             # vitest
+npm run update-types # fetch Safelight's newest src/safelight.d.ts
 ```
 
-The in-app store fetches `safelight.json` and `dist/index.js` straight from the
-repo, so `dist/` is committed and no build runs at install time. Publish by
-tagging the GitHub repo with the `safelight-extension` topic.
+Safelight installs releases, not the repo. Pushing a `v*` tag runs
+`.github/workflows/release.yml`, which builds the extension, checks that
+`safelight.json` has the tag's version and attaches a zip of `safelight.json`,
+`dist/`, `README.md` and `LICENSE` to a GitHub Release. The repo's
+`safelight-extension` topic lists it in the open source extension library.
 
 MIT licensed.
