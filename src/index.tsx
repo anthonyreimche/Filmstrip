@@ -39,7 +39,7 @@ export function activate(a: SafelightAPI): void {
     title: "Filmstrip",
     fields: [],
     component: FilmstripSettings,
-    keywords: ["list view", "rows", "thumbnails", "filmstrip", "rating", "stars", "rate", "height"],
+    keywords: ["list view", "rows", "thumbnails", "filmstrip", "rating", "stars", "rate", "height", "centre", "center", "scroll", "follow"],
   });
 }
 

@@ -52,6 +52,21 @@ export function scrollIntoView(
   return revealSpan(scroll, viewport, lead, lead + cell, pad);
 }
 
+/** Scroll offset that puts the middle of cell `index` in the middle of a
+ *  `viewport` px window over a `length` px strip, held inside the strip's scroll
+ *  range so the first and last cells stop at its ends. */
+export function scrollToCentre(
+  viewport: number,
+  index: number,
+  cell: number,
+  gap: number,
+  pad: number,
+  length: number,
+): number {
+  const middle = cellOffset(index, cell, gap, pad) + cell / 2 - viewport / 2;
+  return Math.max(0, Math.min(middle, length - viewport));
+}
+
 /** Scroll offset that brings the span from `lead` to `tail` fully into a
  *  `viewport` px window currently at `scroll`, `margin` px clear of the edge it
  *  enters at, or null when it is already fully visible. A span too tall for the

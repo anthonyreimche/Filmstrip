@@ -15,7 +15,8 @@ bring it back along the bottom.
   selection, **Shift+click** selects a range, **double-click** opens it in
   Develop from anywhere.
 - **←/→** step through photos as they always have. The strip follows and scrolls
-  the active photo into view.
+  the active photo into view, or keeps it in the middle with *Keep active photo
+  centred* on.
 - **Drag the top edge** to resize. Thumbnails grow and shrink with the strip.
 - The **mouse wheel** scrolls it, no need to aim for the scrollbar.
 - **Click the header** to fold the strip down out of the way, and again to bring
@@ -75,6 +76,7 @@ past about 670px adds dimensions and camera; a side rail never gets that wide.
 |---|---|---|
 | Rate from thumbnails | Off | Clicking a thumbnail's stars rates the photo, on thumbnails big enough that the stars sit below the middle. Elsewhere, and off, the stars only show the rating, so clicks on them select the photo. `1`–`5`, `0` and the right-click menu rate either way. |
 | List view | Off | Rows instead of thumbnails while the strip is docked left or right, or floating. A strip along the bottom is one thumbnail tall, so it keeps its thumbnails. |
+| Keep active photo centred | Off | Every change of the active photo scrolls the strip to put it in the middle, with frames before and after it on both sides. Near the start or end of the folder the strip stops at its edge. The mouse wheel still scrolls freely until the next change. |
 | Vertical strip height (px) | 420 | The tallest a strip docked left or right, or floating, grows, from 120 to 2000. With fewer photos it takes only the room they need. |
 
 ## How it works

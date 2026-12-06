@@ -11,6 +11,7 @@
 
 import { React, api } from "./rt";
 import type { MouseEvent as ReactMouseEvent } from "react";
+import { useKeepCentred } from "./keep-centred";
 import { useListView } from "./list-view";
 import { useRateFromThumbnails } from "./rate-from-thumbnails";
 import { useVerticalHeight } from "./vertical-height";
@@ -22,6 +23,7 @@ import {
   fitCell,
   revealSpan,
   scrollIntoView,
+  scrollToCentre,
   stripLength,
   verticalStripHeight,
   visibleRange,
@@ -153,6 +155,7 @@ export function FilmstripPanel() {
   // A list needs rows, which a one-thumbnail-tall bottom rail has no room for.
   const list = useListView() && !horizontal;
   const rateFromThumbnails = useRateFromThumbnails();
+  const keepCentred = useKeepCentred();
   const maxVertical = useVerticalHeight();
 
   // State, not a ref: the empty state unmounts the scroller, and the effects
@@ -215,12 +218,18 @@ export function FilmstripPanel() {
     ? photos.findIndex((p) => p.id === activePhotoId)
     : -1;
 
-  // Keep the active photo in view as core's ←/→ (or the Library) moves it.
+  // Keep the active photo in view as core's ←/→ (or the Library) moves it, or
+  // in the middle of the strip while that preference is on.
   React.useEffect(() => {
     const el = scroller;
     if (!el || activeIndex < 0 || !box.main) return;
     const current = horizontal ? el.scrollLeft : el.scrollTop;
-    const target = scrollIntoView(current, box.main, activeIndex, step, gap, pad);
+    // Centring always scrolls, even where the strip already sits: a strip that
+    // grows as it mounts may have a smooth scroll on its way to the middle it
+    // had a moment ago, and only a new scroll takes that one back.
+    const target = keepCentred
+      ? scrollToCentre(box.main, activeIndex, step, gap, pad, total)
+      : scrollIntoView(current, box.main, activeIndex, step, gap, pad);
     if (target != null) {
       el.scrollTo(
         horizontal
@@ -233,7 +242,7 @@ export function FilmstripPanel() {
     if (!outer) return;
     const lead = cellOffset(activeIndex, step, gap, pad) - (target ?? current);
     return followInScroller(el, outer, lead, lead + step);
-  }, [scroller, activeIndex, horizontal, step, gap, pad, box.main]);
+  }, [scroller, activeIndex, horizontal, step, gap, pad, box.main, keepCentred, total]);
 
   // Stable id-taking handlers so a selection change re-renders only the two
   // memoized cells whose selected/active flipped (mirrors the Library grid).

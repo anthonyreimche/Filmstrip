@@ -8,6 +8,15 @@ function initRuntime(a) {
 	ui = a.ui;
 }
 //#endregion
+//#region src/keep-centred.ts
+var KEY$3 = "keepActiveCentred";
+function useKeepCentred() {
+	return React.useSyncExternalStore((onChange) => api.settings.onChange(onChange), () => api.settings.get(KEY$3, false));
+}
+function setKeepCentred(value) {
+	api.settings.set(KEY$3, value);
+}
+//#endregion
 //#region src/list-view.ts
 var KEY$2 = "listView";
 function useListView() {
@@ -85,6 +94,13 @@ function stripLength(count, cell, gap, pad) {
 function scrollIntoView(scroll, viewport, index, cell, gap, pad) {
 	const lead = cellOffset(index, cell, gap, pad);
 	return revealSpan(scroll, viewport, lead, lead + cell, pad);
+}
+/** Scroll offset that puts the middle of cell `index` in the middle of a
+*  `viewport` px window over a `length` px strip, held inside the strip's scroll
+*  range so the first and last cells stop at its ends. */
+function scrollToCentre(viewport, index, cell, gap, pad, length) {
+	const middle = cellOffset(index, cell, gap, pad) + cell / 2 - viewport / 2;
+	return Math.max(0, Math.min(middle, length - viewport));
 }
 /** Scroll offset that brings the span from `lead` to `tail` fully into a
 *  `viewport` px window currently at `scroll`, `margin` px clear of the edge it
@@ -224,6 +240,7 @@ function FilmstripPanel() {
 	const { onContextMenu, overlays } = api.catalog.usePhotoActions();
 	const list = useListView() && !horizontal;
 	const rateFromThumbnails = useRateFromThumbnails();
+	const keepCentred = useKeepCentred();
 	const maxVertical = useVerticalHeight();
 	const [scroller, setScroller] = React.useState(null);
 	const [box, setBox] = React.useState({
@@ -280,7 +297,7 @@ function FilmstripPanel() {
 		const el = scroller;
 		if (!el || activeIndex < 0 || !box.main) return;
 		const current = horizontal ? el.scrollLeft : el.scrollTop;
-		const target = scrollIntoView(current, box.main, activeIndex, step, gap, pad);
+		const target = keepCentred ? scrollToCentre(box.main, activeIndex, step, gap, pad, total) : scrollIntoView(current, box.main, activeIndex, step, gap, pad);
 		if (target != null) el.scrollTo(horizontal ? {
 			left: target,
 			behavior: "smooth"
@@ -300,7 +317,9 @@ function FilmstripPanel() {
 		step,
 		gap,
 		pad,
-		box.main
+		box.main,
+		keepCentred,
+		total
 	]);
 	const photosRef = React.useRef(photos);
 	photosRef.current = photos;
@@ -394,10 +413,12 @@ function FilmstripPanel() {
 //#region src/Settings.tsx
 var RATE_TIP = "Click a thumbnail's stars to rate it. Only thumbnails big enough that the stars sit below the middle take the click: drag the strip taller, or dock it left or right. Elsewhere, and with this off, the stars only show the rating, so a click anywhere on a thumbnail selects it. The 1–5 and 0 keys and the right-click menu rate either way.";
 var LIST_TIP = "While the strip is docked left or right, or floating, show the Library's list rows instead of thumbnails: filename, flags and rating, plus dimensions and camera in a floating window wide enough for them. A strip along the bottom keeps its thumbnails.";
+var CENTRED_TIP = "Every time the active photo changes, scroll the strip so that photo sits in the middle, with the frames before and after it on both sides. Near the start or end of the folder the strip stops at its edge. The mouse wheel still scrolls freely until the next photo change. Off, the strip only scrolls once the active photo reaches an edge.";
 var HEIGHT_TIP = `The tallest a strip docked left or right, or floating, grows, from 120 to ${VERTICAL_HEIGHT_MAX}. With fewer photos it takes only the room they need.`;
 function FilmstripSettings() {
 	const list = useListView();
 	const rate = useRateFromThumbnails();
+	const centred = useKeepCentred();
 	const height = useVerticalHeightSetting();
 	return /* @__PURE__ */ React.createElement(ui.Stack, { gap: 10 }, /* @__PURE__ */ React.createElement(ui.Toggle, {
 		checked: rate,
@@ -407,6 +428,10 @@ function FilmstripSettings() {
 		checked: list,
 		onChange: setListView,
 		label: /* @__PURE__ */ React.createElement("span", { title: LIST_TIP }, "List view")
+	}), /* @__PURE__ */ React.createElement(ui.Toggle, {
+		checked: centred,
+		onChange: setKeepCentred,
+		label: /* @__PURE__ */ React.createElement("span", { title: CENTRED_TIP }, "Keep active photo centred")
 	}), /* @__PURE__ */ React.createElement(ui.Field, { label: /* @__PURE__ */ React.createElement("span", { title: HEIGHT_TIP }, "Vertical strip height (px)") }, /* @__PURE__ */ React.createElement(ui.NumberInput, {
 		value: height,
 		width: "62px",
@@ -457,7 +482,11 @@ function activate(a) {
 			"rating",
 			"stars",
 			"rate",
-			"height"
+			"height",
+			"centre",
+			"center",
+			"scroll",
+			"follow"
 		]
 	});
 }

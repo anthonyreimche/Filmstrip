@@ -44,6 +44,15 @@ describe("the settings section", () => {
     expect(rig.settings.get("listView")).toBe(true);
   });
 
+  it("keeps the active photo centred only once it is turned on", () => {
+    render(<FilmstripSettings />);
+    const centred = screen.getAllByRole("switch")[2] as HTMLInputElement;
+    expect(centred.checked).toBe(false);
+    act(() => fireEvent.click(centred));
+    expect(rig.settings.get("keepActiveCentred")).toBe(true);
+    expect(screen.getByText("Keep active photo centred").getAttribute("title")).toMatch(/middle/);
+  });
+
   it("doesn't promise dimensions and camera in a docked rail", () => {
     render(<FilmstripSettings />);
     const tip = screen.getByText("List view").getAttribute("title") ?? "";

@@ -252,6 +252,63 @@ describe("a bottom strip's scrollbar", () => {
   });
 });
 
+describe("following the active photo along the bottom", () => {
+  // Ten 61px thumbnails in a 200px strip: 658px of strip, 458px of scroll.
+  const ten = () => ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"].map(photo);
+  const lefts = (spy: { mock: { calls: unknown[][] } }) =>
+    spy.mock.calls.map(([opts]) => (opts as ScrollToOptions).left);
+
+  function strip(centred: boolean) {
+    BOX.width = 200;
+    rig.settings.set("keepActiveCentred", centred);
+    act(() => rig.setPhotos(ten()));
+    const spy = vi.spyOn(HTMLElement.prototype, "scrollTo").mockImplementation(function land(
+      this: HTMLElement,
+      opts?: ScrollToOptions | number,
+    ) {
+      if (typeof opts === "object" && opts.left != null) {
+        Object.defineProperty(this, "scrollLeft", { configurable: true, value: opts.left });
+      }
+    });
+    render(<FilmstripPanel />);
+    return spy;
+  }
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it("only scrolls far enough to show it by default", () => {
+    const spy = strip(false);
+    act(() => rig.setActive("e"));
+    // The fifth thumbnail spans 266-327; it lands 6px clear of the right edge.
+    expect(lefts(spy)).toEqual([327 + 6 - 200]);
+  });
+
+  it("puts it in the middle while Keep active photo centred is on", () => {
+    const spy = strip(true);
+    act(() => rig.setActive("e"));
+    expect(lefts(spy)).toEqual([266 + 61 / 2 - 100]);
+  });
+
+  it("takes back a scroll still on its way when the strip resizes", () => {
+    const spy = strip(true);
+    spy.mockImplementation(() => {});
+    act(() => rig.setActive("b"));
+    // Wider, the second thumbnail's middle sits left of the strip's middle, so
+    // the strip belongs at its start, where it still is: the 1.5px scroll
+    // already under way must not land.
+    BOX.width = 400;
+    act(() => FakeResizeObserver.fire());
+    expect(lefts(spy)).toEqual([71 + 61 / 2 - 100, 0]);
+  });
+
+  it("stops at either end of the strip rather than leaving empty room", () => {
+    const spy = strip(true);
+    act(() => rig.setActive("j"));
+    act(() => rig.setActive("a"));
+    expect(lefts(spy)).toEqual([458, 0]);
+  });
+});
+
 describe("the vertical empty state", () => {
   it("sits at the top left like the rail's other empty states", () => {
     rig.setSide("left");

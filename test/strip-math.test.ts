@@ -13,6 +13,7 @@ import {
   cellOffset,
   revealSpan,
   scrollIntoView,
+  scrollToCentre,
   stripLength,
   verticalStripHeight,
   visibleRange,
@@ -102,4 +103,14 @@ describe("revealSpan", () => {
   });
   it("leaves a span taller than the window once its start shows", () =>
     expect(revealSpan(194, 100, 200, 478, 6)).toBeNull());
+});
+
+describe("scrollToCentre", () => {
+  // Ten cells: 6 + 1000 + 36 + 6 = 1048px of strip, 500px of viewport, 548px of scroll.
+  const LENGTH = stripLength(10, 100, 4, 6);
+  it("puts the cell's middle in the viewport's middle", () =>
+    expect(scrollToCentre(500, 5, 100, 4, 6, LENGTH)).toBe(cellOffset(5, 100, 4, 6) + 50 - 250));
+  it("stops at the start for the first cells", () => expect(scrollToCentre(500, 1, 100, 4, 6, LENGTH)).toBe(0));
+  it("stops at the end for the last cells", () => expect(scrollToCentre(500, 9, 100, 4, 6, LENGTH)).toBe(548));
+  it("stays at 0 when everything fits", () => expect(scrollToCentre(2000, 9, 100, 4, 6, LENGTH)).toBe(0));
 });
