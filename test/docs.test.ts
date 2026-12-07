@@ -34,6 +34,10 @@ describe("README", () => {
     expect(text).toMatch(/\*\*View ▸ Filmstrip\*\* shows it floating/);
   });
 
+  it("lists Keep active photo centred as on by default", () => {
+    expect(readme()).toMatch(/\| Keep active photo centred \| On \|/);
+  });
+
   it("doesn't promise dimensions and camera in a docked rail", () => {
     expect(readme()).not.toMatch(/once the rail is wide enough/);
   });

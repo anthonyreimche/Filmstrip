@@ -11,7 +11,7 @@ function initRuntime(a) {
 //#region src/keep-centred.ts
 var KEY$3 = "keepActiveCentred";
 function useKeepCentred() {
-	return React.useSyncExternalStore((onChange) => api.settings.onChange(onChange), () => api.settings.get(KEY$3, false));
+	return React.useSyncExternalStore((onChange) => api.settings.onChange(onChange), () => api.settings.get(KEY$3, true));
 }
 function setKeepCentred(value) {
 	api.settings.set(KEY$3, value);

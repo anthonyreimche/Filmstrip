@@ -258,9 +258,9 @@ describe("following the active photo along the bottom", () => {
   const lefts = (spy: { mock: { calls: unknown[][] } }) =>
     spy.mock.calls.map(([opts]) => (opts as ScrollToOptions).left);
 
-  function strip(centred: boolean) {
+  function strip(centred?: boolean) {
     BOX.width = 200;
-    rig.settings.set("keepActiveCentred", centred);
+    if (centred !== undefined) rig.settings.set("keepActiveCentred", centred);
     act(() => rig.setPhotos(ten()));
     const spy = vi.spyOn(HTMLElement.prototype, "scrollTo").mockImplementation(function land(
       this: HTMLElement,
@@ -276,7 +276,13 @@ describe("following the active photo along the bottom", () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  it("only scrolls far enough to show it by default", () => {
+  it("puts it in the middle by default", () => {
+    const spy = strip();
+    act(() => rig.setActive("e"));
+    expect(lefts(spy)).toEqual([266 + 61 / 2 - 100]);
+  });
+
+  it("only scrolls far enough to show it while Keep active photo centred is off", () => {
     const spy = strip(false);
     act(() => rig.setActive("e"));
     // The fifth thumbnail spans 266-327; it lands 6px clear of the right edge.

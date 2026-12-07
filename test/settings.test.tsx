@@ -44,12 +44,12 @@ describe("the settings section", () => {
     expect(rig.settings.get("listView")).toBe(true);
   });
 
-  it("keeps the active photo centred only once it is turned on", () => {
+  it("keeps the active photo centred until it is turned off", () => {
     render(<FilmstripSettings />);
     const centred = screen.getAllByRole("switch")[2] as HTMLInputElement;
-    expect(centred.checked).toBe(false);
+    expect(centred.checked).toBe(true);
     act(() => fireEvent.click(centred));
-    expect(rig.settings.get("keepActiveCentred")).toBe(true);
+    expect(rig.settings.get("keepActiveCentred")).toBe(false);
     expect(screen.getByText("Keep active photo centred").getAttribute("title")).toMatch(/middle/);
   });
 
