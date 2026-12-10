@@ -134,6 +134,13 @@ function followInScroller(strip: HTMLElement, outer: HTMLElement, lead: number, 
   return stop;
 }
 
+/** How far an expanded stack's tray (Safelight 3.2.11) reaches toward the next
+ *  cell: half the gap, along the strip; 3px of room across it. */
+function trayReach(horizontal: boolean, gap: number): Record<`--sl-stack-${"x" | "y"}`, string | undefined> {
+  const half = `${gap / 2}px`;
+  return horizontal ? { "--sl-stack-x": half, "--sl-stack-y": undefined } : { "--sl-stack-x": "3px", "--sl-stack-y": half };
+}
+
 export function FilmstripPanel() {
   const { side } = api.dock.usePanelPlacement();
   const horizontal = side === "bottom";
@@ -310,8 +317,8 @@ export function FilmstripPanel() {
         <div
           style={
             horizontal
-              ? { width: total, height: "100%", position: "relative" }
-              : { height: total, width: "100%", position: "relative" }
+              ? { width: total, height: "100%", position: "relative", ...trayReach(true, gap) }
+              : { height: total, width: "100%", position: "relative", ...trayReach(false, gap) }
           }
         >
           {photos.slice(start, end).map((p, i) => {

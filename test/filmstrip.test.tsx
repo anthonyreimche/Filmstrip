@@ -512,3 +512,25 @@ describe("a vertical strip taller than the rail or window holding it", () => {
     });
   });
 });
+
+// SafeLight #372: an expanded stack's members sit on one tray that reaches
+// halfway across the gap between cells, along the strip.
+describe("the reach of an expanded stack's tray", () => {
+  const cells = (container: HTMLElement) => scroller(container).firstElementChild as HTMLElement;
+
+  it("runs across a horizontal strip", () => {
+    act(() => rig.setPhotos(three()));
+    const { container } = render(<FilmstripPanel />);
+    expect(cells(container).style.getPropertyValue("--sl-stack-x")).toBe("2px");
+    expect(cells(container).style.getPropertyValue("--sl-stack-y")).toBe("");
+  });
+
+  it("runs down a vertical strip", () => {
+    rig.setSide("right");
+    BOX.width = 310;
+    act(() => rig.setPhotos(three()));
+    const { container } = render(<FilmstripPanel />);
+    expect(cells(container).style.getPropertyValue("--sl-stack-x")).toBe("3px");
+    expect(cells(container).style.getPropertyValue("--sl-stack-y")).toBe("2px");
+  });
+});
