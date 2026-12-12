@@ -1,0 +1,13 @@
+{
+  "Filmstrip": "胶片栏",
+  "Toggle Filmstrip": "显示/隐藏胶片栏",
+  "No photos": "没有照片",
+  "Rate from thumbnails": "在缩略图上设置星级",
+  "Click a thumbnail's stars to rate it. Only thumbnails big enough that the stars sit below the middle take the click: drag the strip taller, or dock it left or right. Elsewhere, and with this off, the stars only show the rating, so a click anywhere on a thumbnail selects it. The 1–5 and 0 keys and the right-click menu rate either way.": "点击缩略图上的星星即可设置星级。只有足够大、星星位于中线以下的缩略图才接受点击：可将胶片栏拉高，或停靠在左侧或右侧。其他情况下以及关闭此项时，星星只显示星级，点击缩略图的任意位置都会选中它。无论哪种情况，1–5 和 0 键以及右键菜单都可以设置星级。",
+  "List view": "列表视图",
+  "While the strip is docked left or right, or floating, show the Library's list rows instead of thumbnails: filename, flags and rating, plus dimensions and camera in a floating window wide enough for them. A strip along the bottom keeps its thumbnails.": "胶片栏停靠在左侧或右侧或浮动时，显示图库的列表行而不是缩略图：文件名、旗标和星级；在足够宽的浮动窗口中还会显示尺寸和相机。停靠在底部的胶片栏保留缩略图。",
+  "Keep active photo centred": "活动照片保持居中",
+  "Every time the active photo changes, scroll the strip so that photo sits in the middle, with the frames before and after it on both sides. Near the start or end of the folder the strip stops at its edge. The mouse wheel still scrolls freely until the next photo change. Off, the strip only scrolls once the active photo reaches an edge.": "每当活动照片改变时，滚动胶片栏使该照片位于中间，前后的画面分列两侧。靠近文件夹的开头或结尾时，胶片栏停在边缘。在下一次切换照片之前，鼠标滚轮仍可自由滚动。关闭时，胶片栏只在活动照片到达边缘时才滚动。",
+  "Vertical strip height (px)": "垂直胶片栏高度（px）",
+  "The tallest a strip docked left or right, or floating, grows, from {min} to {max}. With fewer photos it takes only the room they need.": "停靠在左侧或右侧或浮动的胶片栏最多能长到的高度，范围为 {min} 到 {max}。照片较少时只占用所需的空间。"
+}

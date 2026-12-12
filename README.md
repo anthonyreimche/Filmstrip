@@ -79,6 +79,10 @@ past about 670px adds dimensions and camera; a side rail never gets that wide.
 | Keep active photo centred | On | Every change of the active photo scrolls the strip to put it in the middle, with frames before and after it on both sides. Near the start or end of the folder the strip stops at its edge. The mouse wheel still scrolls freely until the next change. |
 | Vertical strip height (px) | 420 | The tallest a strip docked left or right, or floating, grows, from 120 to 2000. With fewer photos it takes only the room they need. |
 
+## Languages
+
+From 1.4.0, on Safelight 3.2.11 or newer, the strip and Preferences ▸ Filmstrip follow Safelight's language: English, French, German, Simplified Chinese and Traditional Chinese. The translations are in `locales/`, keyed by the English text.
+
 ## How it works
 
 The photo order comes from `api.catalog.useVisiblePhotos()`, the same list the
@@ -97,7 +101,7 @@ panel can never be dragged into a horizontal strip.
 
 ## Requirements
 
-Safelight **2.5.1** or newer.
+Safelight **3.2.11** or newer.
 
 ## Building
 

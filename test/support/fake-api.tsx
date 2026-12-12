@@ -32,7 +32,13 @@ export interface Rig {
   keybindings: KeyActionContribution[];
   settingsSections: SettingsContribution[];
   toggled: string[];
+  /** Every key the extension asked api.i18n for, in any language. */
+  asked: Set<string>;
 }
+
+/** Fills `{name}` placeholders the way core does; plural forms aren't needed here. */
+const fill = (text: string, values?: Readonly<Record<string, string | number>>): string =>
+  text.replace(/\{(\w+)\}/g, (token, name: string) => (values?.[name] === undefined ? token : String(values[name])));
 
 export function photo(id: string): CatalogPhoto {
   return {
@@ -114,7 +120,12 @@ function NumberInput({ value, onChange, width, ...rest }: NumberInputProps) {
   );
 }
 
-export function fakeApi(): Rig {
+export function fakeApi({ language = "en", messages = {} as Record<string, string> } = {}): Rig {
+  const asked = new Set<string>();
+  const t = (key: string, values?: Readonly<Record<string, string | number>>): string => {
+    asked.add(key);
+    return fill(messages[key] ?? key, values);
+  };
   const photos = create<{ list: CatalogPhoto[] }>(() => ({ list: [] }));
   const placement = create<PanelPlacement>(() => ({ side: "bottom" }));
   const catalog = create(() => ({
@@ -170,6 +181,13 @@ export function fakeApi(): Rig {
       usePanelPlacement: () => placement(),
     },
     navigation: { goTo: () => {} },
+    i18n: {
+      t,
+      useT: () => t,
+      language: () => language,
+      useLanguage: () => language,
+      onChange: () => () => {},
+    },
     catalog: {
       useVisiblePhotos: () => photos((s) => s.list),
       usePhotoActions: () => ({ onContextMenu: () => {}, overlays: null }),
@@ -198,6 +216,7 @@ export function fakeApi(): Rig {
     keybindings,
     settingsSections,
     toggled,
+    asked,
   };
 }
 

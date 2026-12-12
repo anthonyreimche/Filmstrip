@@ -1,0 +1,13 @@
+{
+  "Filmstrip": "底片列",
+  "Toggle Filmstrip": "顯示/隱藏底片列",
+  "No photos": "沒有相片",
+  "Rate from thumbnails": "在縮圖上設定星等",
+  "Click a thumbnail's stars to rate it. Only thumbnails big enough that the stars sit below the middle take the click: drag the strip taller, or dock it left or right. Elsewhere, and with this off, the stars only show the rating, so a click anywhere on a thumbnail selects it. The 1–5 and 0 keys and the right-click menu rate either way.": "按一下縮圖上的星星即可設定星等。只有夠大、星星位於中線以下的縮圖才接受點按：可將底片列拉高，或停駐在左側或右側。其他情況下以及關閉此項時，星星只顯示星等，按一下縮圖的任何位置都會選取它。無論哪種情況，1–5 和 0 鍵以及右鍵選單都能設定星等。",
+  "List view": "清單檢視",
+  "While the strip is docked left or right, or floating, show the Library's list rows instead of thumbnails: filename, flags and rating, plus dimensions and camera in a floating window wide enough for them. A strip along the bottom keeps its thumbnails.": "底片列停駐在左側或右側或浮動時，顯示圖庫的清單列而非縮圖：檔案名稱、旗標和星等；在夠寬的浮動視窗中還會顯示尺寸和相機。停駐在底部的底片列保留縮圖。",
+  "Keep active photo centred": "使用中的相片保持置中",
+  "Every time the active photo changes, scroll the strip so that photo sits in the middle, with the frames before and after it on both sides. Near the start or end of the folder the strip stops at its edge. The mouse wheel still scrolls freely until the next photo change. Off, the strip only scrolls once the active photo reaches an edge.": "每當使用中的相片變更時，捲動底片列讓該相片位於中間，前後的畫面分列兩側。靠近資料夾的開頭或結尾時，底片列停在邊緣。在下一次切換相片之前，滑鼠滾輪仍可自由捲動。關閉時，底片列只在使用中的相片到達邊緣時才捲動。",
+  "Vertical strip height (px)": "垂直底片列高度（px）",
+  "The tallest a strip docked left or right, or floating, grows, from {min} to {max}. With fewer photos it takes only the room they need.": "停駐在左側或右側或浮動的底片列最多可長到的高度，範圍為 {min} 到 {max}。相片較少時只佔用所需的空間。"
+}

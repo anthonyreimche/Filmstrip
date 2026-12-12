@@ -3,7 +3,7 @@
 // List view and the height only change a vertical strip (docked left or right,
 // or floating); their tooltips say so.
 
-import { React, ui } from "./rt";
+import { React, api, ui } from "./rt";
 import { setKeepCentred, useKeepCentred } from "./keep-centred";
 import { setListView, useListView } from "./list-view";
 import { setRateFromThumbnails, useRateFromThumbnails } from "./rate-from-thumbnails";
@@ -22,32 +22,39 @@ const LIST_TIP =
 const CENTRED_TIP =
   "Every time the active photo changes, scroll the strip so that photo sits in the middle, with the frames before and after it on both sides. Near the start or end of the folder the strip stops at its edge. The mouse wheel still scrolls freely until the next photo change. Off, the strip only scrolls once the active photo reaches an edge.";
 const HEIGHT_TIP =
-  `The tallest a strip docked left or right, or floating, grows, from ${VERTICAL_HEIGHT_MIN} to ${VERTICAL_HEIGHT_MAX}. With fewer photos it takes only the room they need.`;
+  "The tallest a strip docked left or right, or floating, grows, from {min} to {max}. With fewer photos it takes only the room they need.";
 
 export function FilmstripSettings() {
   const list = useListView();
   const rate = useRateFromThumbnails();
   const centred = useKeepCentred();
   const height = useVerticalHeightSetting();
+  const t = api.i18n.useT();
 
   return (
     <ui.Stack gap={10}>
       <ui.Toggle
         checked={rate}
         onChange={setRateFromThumbnails}
-        label={<span title={RATE_TIP}>Rate from thumbnails</span>}
+        label={<span title={t(RATE_TIP)}>{t("Rate from thumbnails")}</span>}
       />
       <ui.Toggle
         checked={list}
         onChange={setListView}
-        label={<span title={LIST_TIP}>List view</span>}
+        label={<span title={t(LIST_TIP)}>{t("List view")}</span>}
       />
       <ui.Toggle
         checked={centred}
         onChange={setKeepCentred}
-        label={<span title={CENTRED_TIP}>Keep active photo centred</span>}
+        label={<span title={t(CENTRED_TIP)}>{t("Keep active photo centred")}</span>}
       />
-      <ui.Field label={<span title={HEIGHT_TIP}>Vertical strip height (px)</span>}>
+      <ui.Field
+        label={
+          <span title={t(HEIGHT_TIP, { min: VERTICAL_HEIGHT_MIN, max: VERTICAL_HEIGHT_MAX })}>
+            {t("Vertical strip height (px)")}
+          </span>
+        }
+      >
         <ui.NumberInput
           value={height}
           width="62px"

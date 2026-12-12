@@ -248,6 +248,7 @@ function FilmstripPanel() {
 	const toggleSelect = useCatalogStore((s) => s.toggleSelect);
 	const selectRange = useCatalogStore((s) => s.selectRange);
 	const setRating = useCatalogStore((s) => s.setRating);
+	const t = api.i18n.useT();
 	api.catalog.useCullingShortcuts({ sizeSteps: false });
 	const { onContextMenu, overlays } = api.catalog.usePhotoActions();
 	const list = useListView() && !horizontal;
@@ -361,7 +362,7 @@ function FilmstripPanel() {
 			alignItems: "center",
 			justifyContent: "center"
 		} : { padding: "0.5rem 0.75rem" }
-	}, "No photos");
+	}, t("No photos"));
 	const { start, end } = visibleRange(scroll, box.main, step, gap, count, OVERSCAN);
 	const Thumbnail = api.components.Thumbnail;
 	const PhotoListRow = api.components.PhotoListRow;
@@ -428,25 +429,29 @@ function FilmstripPanel() {
 var RATE_TIP = "Click a thumbnail's stars to rate it. Only thumbnails big enough that the stars sit below the middle take the click: drag the strip taller, or dock it left or right. Elsewhere, and with this off, the stars only show the rating, so a click anywhere on a thumbnail selects it. The 1–5 and 0 keys and the right-click menu rate either way.";
 var LIST_TIP = "While the strip is docked left or right, or floating, show the Library's list rows instead of thumbnails: filename, flags and rating, plus dimensions and camera in a floating window wide enough for them. A strip along the bottom keeps its thumbnails.";
 var CENTRED_TIP = "Every time the active photo changes, scroll the strip so that photo sits in the middle, with the frames before and after it on both sides. Near the start or end of the folder the strip stops at its edge. The mouse wheel still scrolls freely until the next photo change. Off, the strip only scrolls once the active photo reaches an edge.";
-var HEIGHT_TIP = `The tallest a strip docked left or right, or floating, grows, from 120 to ${VERTICAL_HEIGHT_MAX}. With fewer photos it takes only the room they need.`;
+var HEIGHT_TIP = "The tallest a strip docked left or right, or floating, grows, from {min} to {max}. With fewer photos it takes only the room they need.";
 function FilmstripSettings() {
 	const list = useListView();
 	const rate = useRateFromThumbnails();
 	const centred = useKeepCentred();
 	const height = useVerticalHeightSetting();
+	const t = api.i18n.useT();
 	return /* @__PURE__ */ React.createElement(ui.Stack, { gap: 10 }, /* @__PURE__ */ React.createElement(ui.Toggle, {
 		checked: rate,
 		onChange: setRateFromThumbnails,
-		label: /* @__PURE__ */ React.createElement("span", { title: RATE_TIP }, "Rate from thumbnails")
+		label: /* @__PURE__ */ React.createElement("span", { title: t(RATE_TIP) }, t("Rate from thumbnails"))
 	}), /* @__PURE__ */ React.createElement(ui.Toggle, {
 		checked: list,
 		onChange: setListView,
-		label: /* @__PURE__ */ React.createElement("span", { title: LIST_TIP }, "List view")
+		label: /* @__PURE__ */ React.createElement("span", { title: t(LIST_TIP) }, t("List view"))
 	}), /* @__PURE__ */ React.createElement(ui.Toggle, {
 		checked: centred,
 		onChange: setKeepCentred,
-		label: /* @__PURE__ */ React.createElement("span", { title: CENTRED_TIP }, "Keep active photo centred")
-	}), /* @__PURE__ */ React.createElement(ui.Field, { label: /* @__PURE__ */ React.createElement("span", { title: HEIGHT_TIP }, "Vertical strip height (px)") }, /* @__PURE__ */ React.createElement(ui.NumberInput, {
+		label: /* @__PURE__ */ React.createElement("span", { title: t(CENTRED_TIP) }, t("Keep active photo centred"))
+	}), /* @__PURE__ */ React.createElement(ui.Field, { label: /* @__PURE__ */ React.createElement("span", { title: t(HEIGHT_TIP, {
+		min: 120,
+		max: VERTICAL_HEIGHT_MAX
+	}) }, t("Vertical strip height (px)")) }, /* @__PURE__ */ React.createElement(ui.NumberInput, {
 		value: height,
 		width: "62px",
 		step: 10,

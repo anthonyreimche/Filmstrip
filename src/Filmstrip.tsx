@@ -152,6 +152,7 @@ export function FilmstripPanel() {
   const toggleSelect = useCatalogStore((s) => s.toggleSelect);
   const selectRange = useCatalogStore((s) => s.selectRange);
   const setRating = useCatalogStore((s) => s.setRating);
+  const t = api.i18n.useT();
 
   // Rating, flag, label, rotate, remove/delete, rename, reveal and select-all,
   // on the same rebindable combos the grid uses. The strip sizes its cells from
@@ -292,7 +293,7 @@ export function FilmstripPanel() {
             : { padding: "0.5rem 0.75rem" }
         }
       >
-        No photos
+        {t("No photos")}
       </div>
     );
   }

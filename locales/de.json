@@ -1,0 +1,13 @@
+{
+  "Filmstrip": "Filmstreifen",
+  "Toggle Filmstrip": "Filmstreifen ein-/ausblenden",
+  "No photos": "Keine Fotos",
+  "Rate from thumbnails": "Auf Miniaturen bewerten",
+  "Click a thumbnail's stars to rate it. Only thumbnails big enough that the stars sit below the middle take the click: drag the strip taller, or dock it left or right. Elsewhere, and with this off, the stars only show the rating, so a click anywhere on a thumbnail selects it. The 1–5 and 0 keys and the right-click menu rate either way.": "Klicken Sie auf die Sterne einer Miniatur, um sie zu bewerten. Den Klick nehmen nur Miniaturen an, die so groß sind, dass die Sterne unterhalb der Mitte liegen: Ziehen Sie den Streifen höher oder docken Sie ihn links oder rechts an. Andernfalls, und wenn diese Option aus ist, zeigen die Sterne nur die Bewertung, und ein Klick irgendwo auf eine Miniatur wählt sie aus. Die Tasten 1–5 und 0 sowie das Kontextmenü bewerten in jedem Fall.",
+  "List view": "Listenansicht",
+  "While the strip is docked left or right, or floating, show the Library's list rows instead of thumbnails: filename, flags and rating, plus dimensions and camera in a floating window wide enough for them. A strip along the bottom keeps its thumbnails.": "Solange der Streifen links oder rechts angedockt ist oder schwebt, zeigt er die Listenzeilen der Bibliothek statt Miniaturen: Dateiname, Markierungen und Bewertung, dazu Abmessungen und Kamera in einem schwebenden Fenster, das breit genug dafür ist. Ein Streifen am unteren Rand behält seine Miniaturen.",
+  "Keep active photo centred": "Aktives Foto zentriert halten",
+  "Every time the active photo changes, scroll the strip so that photo sits in the middle, with the frames before and after it on both sides. Near the start or end of the folder the strip stops at its edge. The mouse wheel still scrolls freely until the next photo change. Off, the strip only scrolls once the active photo reaches an edge.": "Bei jedem Wechsel des aktiven Fotos scrollt der Streifen so, dass dieses Foto in der Mitte steht, mit den Bildern davor und danach auf beiden Seiten. Nahe am Anfang oder Ende des Ordners hält der Streifen an seinem Rand. Das Mausrad scrollt bis zum nächsten Fotowechsel weiterhin frei. Aus: Der Streifen scrollt erst, wenn das aktive Foto einen Rand erreicht.",
+  "Vertical strip height (px)": "Höhe des vertikalen Filmstreifens (px)",
+  "The tallest a strip docked left or right, or floating, grows, from {min} to {max}. With fewer photos it takes only the room they need.": "Die maximale Höhe eines links oder rechts angedockten oder schwebenden Streifens, von {min} bis {max}. Bei weniger Fotos nimmt er nur den Platz ein, den sie brauchen."
+}
