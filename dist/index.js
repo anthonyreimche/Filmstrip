@@ -368,6 +368,10 @@ function FilmstripPanel() {
 	const PhotoListRow = api.components.PhotoListRow;
 	return /* @__PURE__ */ React.createElement("div", { style: { height: horizontal ? "100%" : void 0 } }, /* @__PURE__ */ React.createElement("div", {
 		ref: setScroller,
+		role: "listbox",
+		"aria-label": t("Filmstrip"),
+		"aria-multiselectable": true,
+		"data-app-keys": "",
 		onScroll: handleScroll,
 		style: {
 			height: horizontal ? "100%" : verticalStripHeight(total, maxVertical),

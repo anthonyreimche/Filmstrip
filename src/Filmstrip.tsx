@@ -306,6 +306,12 @@ export function FilmstripPanel() {
     <div style={{ height: horizontal ? "100%" : undefined }}>
       <div
         ref={setScroller}
+        role="listbox"
+        aria-label={t("Filmstrip")}
+        aria-multiselectable
+        // The strip takes the focus itself when its active photo is out of view.
+        // Its arrow keys then stay the app's, as they are from a photo.
+        data-app-keys=""
         onScroll={handleScroll}
         style={{
           height: horizontal ? "100%" : verticalStripHeight(total, maxVertical),

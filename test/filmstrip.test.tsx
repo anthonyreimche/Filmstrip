@@ -1,6 +1,6 @@
 // The strip itself, rendered over the fake API.
 
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import * as React from "react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { FilmstripPanel } from "../src/Filmstrip";
@@ -510,6 +510,30 @@ describe("a vertical strip taller than the rail or window holding it", () => {
       act(() => vi.advanceTimersByTime(2000));
       expect(t.calls).toHaveLength(1);
     });
+  });
+});
+
+describe("the strip's photos in the accessibility tree", () => {
+  it.each([
+    ["thumbnails along the bottom", "bottom", false],
+    ["thumbnails in a side rail", "right", false],
+    ["list rows in a side rail", "right", true],
+  ] as const)("are the options of a multi-select listbox, as %s", (_name, side, listView) => {
+    rig.setSide(side);
+    rig.settings.set("listView", listView);
+    act(() => rig.setPhotos(three()));
+    render(<FilmstripPanel />);
+    const strip = screen.getByRole("listbox", { name: "Filmstrip" });
+    expect(strip.getAttribute("aria-multiselectable")).toBe("true");
+    expect(within(strip).getAllByRole("option")).toHaveLength(3);
+  });
+
+  // Safelight leaves a focused listbox's arrow keys to the listbox. The strip
+  // takes focus itself when no photo in it is active, and has no keys of its own.
+  it("leaves the arrow keys to the app while the strip itself has focus", () => {
+    act(() => rig.setPhotos(three()));
+    render(<FilmstripPanel />);
+    expect(screen.getByRole("listbox").hasAttribute("data-app-keys")).toBe(true);
   });
 });
 

@@ -71,6 +71,15 @@ describe("Filmstrip in other languages", () => {
     expect(screen.queryByText("No photos")).toBeNull();
   });
 
+  it.each(manifest.languages.available)("names the photos' listbox in the language in use (%s)", (code) => {
+    const messages = locale(code);
+    const rig = fakeApi({ language: code, messages });
+    initRuntime(rig.api);
+    act(() => rig.setPhotos([photo("a")]));
+    render(<FilmstripPanel />);
+    expect(screen.getByRole("listbox", { name: messages.Filmstrip })).toBeTruthy();
+  });
+
   it("names its settings and fills the height's range into their tooltips in the language in use", () => {
     const fr = locale("fr");
     initRuntime(fakeApi({ language: "fr", messages: fr }).api);

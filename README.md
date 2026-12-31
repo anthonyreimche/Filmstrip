@@ -17,6 +17,8 @@ bring it back along the bottom.
 - **←/→** step through photos as they always have. The strip follows and scrolls
   to keep the active photo in the middle, or only scrolls it into view with
   *Keep active photo centred* off.
+- A **screen reader** reads each photo with its file name, its marks and whether
+  it is selected.
 - **Drag the top edge** to resize. Thumbnails grow and shrink with the strip.
 - The **mouse wheel** scrolls it, no need to aim for the scrollbar.
 - **Click the header** to fold the strip down out of the way, and again to bring

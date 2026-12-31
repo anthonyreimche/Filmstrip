@@ -67,7 +67,7 @@ export function photo(id: string): CatalogPhoto {
 
 function Thumbnail(props: ThumbnailProps) {
   return (
-    <div data-testid="thumb" data-size={props.size} data-rates={String(!!props.onRatingChange)}>
+    <div role="option" aria-selected={props.selected} data-testid="thumb" data-size={props.size} data-rates={String(!!props.onRatingChange)}>
       {props.photo.filename}
     </div>
   );
@@ -75,7 +75,7 @@ function Thumbnail(props: ThumbnailProps) {
 
 function PhotoListRow(props: PhotoListRowProps) {
   return (
-    <div data-testid="row" data-compact={String(!!props.compact)}>
+    <div role="option" aria-selected={props.selected} data-testid="row" data-compact={String(!!props.compact)}>
       {props.photo.filename}
     </div>
   );
