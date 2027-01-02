@@ -5,6 +5,8 @@ A resizable strip of thumbnails docked under the Develop canvas, showing exactly
 what your Library is showing: same folder, same filters, same sort order. Move
 through a shoot, compare frames and cull without ever leaving the editor.
 
+![Clicks on a strip of thumbnails under the photo open one colourful house after another, and a drag on its edge makes the strip taller.](media/clip-step.webp)
+
 ## Use it
 
 Press **F6** and the strip docks along the bottom of the Develop module.
